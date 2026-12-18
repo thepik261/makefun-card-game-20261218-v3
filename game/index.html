@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Court Odyssey — 72 cards, 9 rivals, 24 relics, 5 modes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#ffe9c4;
+background:radial-gradient(1100px 600px at 50% -10%,#4a2a63,#1a1030 55%,#0d0820);min-height:100vh}
+#embers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#embers span{position:absolute;bottom:-20px;color:#ffb84d;opacity:.7;animation:rise 9s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) rotate(180deg);opacity:0}}
+#app{max-width:1240px;margin:0 auto;padding:14px 18px 40px;position:relative}
+h1{font-size:44px;margin:8px 0 2px;text-align:center;color:#ffd98a;text-shadow:0 0 24px #ff9a3c88}
+h2{color:#ffd98a;margin:18px 0 8px;font-size:22px}
+.tag{text-align:center;font-size:18px;margin:4px 0 10px}
+.fan{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.card{width:168px;min-height:226px;border:3px solid var(--gc);border-radius:14px;padding:8px;
+background:linear-gradient(165deg,var(--gd),#14102a 70%);position:relative;box-shadow:0 6px 18px #000a}
+.card.mini{width:132px;min-height:178px;font-size:12px}
+.card.legendary{border-color:#ffd700;box-shadow:0 0 18px #ffd70066}
+.card.epic{border-color:#d18cff}.card.afford{cursor:pointer}
+.card.afford:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 0 22px var(--gc)}
+.card.dim{opacity:.45}.card.sel{outline:4px solid #fff}
+.cost{position:absolute;top:-10px;left:-8px;background:#ffb84d;color:#331a00;font-weight:bold;
+border-radius:50%;padding:6px 8px;font-size:15px}
+.cname{font-weight:bold;font-size:16px;min-height:38px;padding-left:22px}
+.mini .cname{font-size:13px;min-height:32px}
+.art{font-size:52px;text-align:center;background:#ffffff14;border-radius:10px;padding:6px;position:relative}
+.mini .art{font-size:36px}.shape{position:absolute;right:8px;top:4px;font-size:20px;color:var(--gc)}
+.ctype{text-align:center;color:var(--gc);font-size:12px;margin:4px 0}
+.cfx{font-size:12px;min-height:44px}.mini .cfx{min-height:38px;font-size:11px}
+.kw{background:var(--gc);color:#14092a;border-radius:8px;padding:1px 6px;margin:1px;font-size:11px;font-weight:bold}
+.stats{display:flex;justify-content:space-between;font-size:20px;margin-top:4px}
+.atk{color:#ffb84d}.hp{color:#ff6b81}.stats.spell{justify-content:center;color:#d18cff}
+.guilds,.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.modes{grid-template-columns:repeat(5,1fr)}
+button{font-family:inherit;background:#2a1c4d;color:#ffe9c4;border:2px solid #7a5cc9;border-radius:12px;
+padding:10px;cursor:pointer;font-size:15px}button:hover{border-color:#ffd98a}
+button.on{border-color:#ffd700;background:#43307a;box-shadow:0 0 14px #ffd70055}
+.guild b{color:var(--gc);font-size:19px}.guild small,.mode small{display:block;margin-top:4px;opacity:.9}
+.campaign{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding:6px 0}
+.node{min-width:104px;border:2px solid var(--gc);border-radius:12px;padding:8px;text-align:center;
+background:#1d1438;cursor:pointer}.node b{font-size:22px;color:var(--gc)}
+.node span{display:block;font-weight:bold;font-size:13px}.node small{opacity:.85}
+.node.done{opacity:.55;background:#14331c}.node.now{box-shadow:0 0 16px var(--gc)}
+.path{align-self:center;color:#ffd98a}
+.row{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.big{font-size:20px;padding:12px 26px;background:#7a3c00;border-color:#ffb84d}
+.help{text-align:center;opacity:.9}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.hero{display:flex;gap:16px;align-items:center;border:2px solid var(--gc);border-radius:14px;
+padding:8px 14px;background:#1d1438cc;margin:8px 0;cursor:pointer}
+.hface{font-size:38px}.hlife{font-size:32px;color:#ff6b81;font-weight:bold}
+.hsub{opacity:.85}.hlant{margin-left:auto;font-size:15px}.hdeck{opacity:.9}
+.intent{background:#5a2110;border:2px solid #ff7a3c;border-radius:10px;padding:7px 12px;font-size:17px}
+.faceup{float:right;color:#ffd98a}
+.foehand,.hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:#ffd98a;margin-top:6px}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
+.slot{min-height:158px;display:flex;align-items:center;justify-content:center;position:relative}
+.slot.empty{width:132px;border:2px dashed #7a5cc966;border-radius:14px;font-size:30px;color:#7a5cc9;cursor:pointer}
+.slot.ready .card{box-shadow:0 0 18px #5fd35f}.slot.sel .card{outline:4px solid #fff}
+.shield{position:absolute;top:2px;right:8px;font-size:22px}
+.midline{text-align:center;color:#c9a8ff;margin:6px 0}
+.relics{text-align:center;margin:8px 0}.relic{background:#43307a;border:1px solid #ffd700;
+border-radius:14px;padding:3px 10px;margin:2px;display:inline-block}
+.log{background:#0008;border-radius:10px;padding:8px 14px;font-size:15px}
+.choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.choice{width:250px;padding:18px}.choice b{display:block;font-size:20px;color:#ffd98a}
+.choice span{display:block;margin-top:6px}
+.picks{text-align:center;font-size:16px;line-height:1.7}
+.collection{display:flex;flex-wrap:wrap;gap:8px}
+.end{text-align:center;padding:30px 10px}.end h1{font-size:64px}
+.end.win h1{color:#ffd700}.end.lose h1{color:#8f7cc9}
+.stats-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:18px;margin:16px 0}
+.stats-row span{background:#2a1c4d;border:1px solid #7a5cc9;border-radius:10px;padding:8px 14px}
+@media(max-width:900px){.guilds,.modes{grid-template-columns:repeat(2,1fr)}h1{font-size:32px}}
+
+.board .card.mini,.foehand .card.mini,.hand .card.mini{width:112px;min-height:124px;padding:5px}
+.board .mini .art,.foehand .mini .art,.hand .mini .art{font-size:20px;padding:1px}
+.board .mini .cfx,.foehand .mini .cfx,.hand .mini .cfx{min-height:24px;font-size:10px}
+.board .mini .cname,.foehand .mini .cname,.hand .mini .cname{font-size:12px;min-height:24px}
+.slot.empty{width:112px;min-height:124px}.slot{min-height:128px}
+.board .mini .stats,.foehand .mini .stats,.hand .mini .stats{font-size:16px}
+.hero{padding:5px 12px;margin:5px 0}.hface{font-size:30px}.hlife{font-size:26px}
+.intent{padding:5px 10px;font-size:15px}.foehand,.hand{margin:5px 0}
+</style></head>
+<body><div id="embers"></div><main id="app"></main>
+<script type="module" src="src/main.js"></script>
+</body></html>
