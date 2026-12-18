@@ -172,12 +172,27 @@ export function checkOver(s) {
   else if (s.you.hp <= 0) s.over = "lose";
 }
 export function intent(s) {
+  const nextLanterns = Math.min(10, s.foe.maxLanterns + 1);
   const hand = s.foe.hand.map((id) => CARD_BY_ID[id])
-    .filter((c) => c.cost <= Math.min(10, s.foe.maxLanterns + 1))
+    .filter((c) => c.cost <= nextLanterns)
     .sort((a, b) => b.cost - a.cost);
   const ready = s.foe.board.filter((m) => m);
-  const lethal = ready.reduce((n, m) => n + m.atk, 0) >= s.you.hp;
-  if (lethal) return "⚠ LETHAL next turn — clear a lane or heal!";
+  const boardDamage = ready.reduce((n, m) => n + m.atk, 0);
+  // A Swift creature in the face-up hand can attack the turn it is played,
+  // so count the strongest one the rival can afford next turn (with a free
+  // slot to play it into) toward next turn's lethal damage.
+  const swift = s.foe.board.some((m) => !m)
+    ? hand.filter((c) => c.kind === "creature" && c.kw.includes("Swift"))
+        .sort((a, b) => b.atk - a.atk)[0] || null
+    : null;
+  const swiftDamage = swift ? swift.atk : 0;
+  if (boardDamage + swiftDamage >= s.you.hp) {
+    if (swift && boardDamage < s.you.hp)
+      return "⚠ LETHAL next turn — board " + boardDamage + " + Swift " +
+        swift.name + " (" + swift.atk + ") from hand! Clear a lane or heal!";
+    return "⚠ LETHAL next turn — clear a lane or heal!" +
+      (swift ? " (plus Swift " + swift.name + " in hand)" : "");
+  }
   if (hand[0]) return "Intent: saving for " + hand[0].name + " (" + hand[0].cost + "🏮)";
   if (ready.length) return "Intent: attack with " + ready.length + " creature(s)";
   return "Intent: rebuilding — strike now";
